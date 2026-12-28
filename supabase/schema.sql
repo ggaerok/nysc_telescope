@@ -47,9 +47,13 @@ alter table public.submissions enable row level security;
 alter table public.answer_key enable row level security;
 revoke all on public.rooms, public.participants, public.submissions, public.answer_key from anon, authenticated;
 
-create or replace function public.is_admin() returns boolean language sql stable as $$
+create table if not exists public.admin_emails(email text primary key);
+alter table public.admin_emails enable row level security;
+revoke all on public.admin_emails from anon, authenticated;
+-- 운영자 이메일은 여기에 추가: insert into public.admin_emails values ('이메일');
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$
   select coalesce(auth.role(),'')='authenticated' and coalesce((auth.jwt()->>'is_anonymous')::boolean,false)=false
-     and (auth.jwt()->>'email')='operator@nysc-telescope.com' $$;
+     and exists(select 1 from public.admin_emails where lower(email)=lower(auth.jwt()->>'email')) $$;
 
 create or replace function public.norm(t text) returns text language sql immutable as $$
   select lower(regexp_replace(coalesce(t,''),'[\s\u00a0]+','','g')) $$;
