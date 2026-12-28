@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>망원경 정답 맞히기 · 운영자</title>
+<title>망원경 실습 · 운영자</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +123,7 @@ header h1{font-size:22px;margin:0;white-space:nowrap;letter-spacing:-.5px}
 <div id="login" class="gate" hidden>
   <form class="box" id="loginForm">
     <div class="logo">🔭</div>
-    <h1>망원경 정답 맞히기<br><span class="mute" style="font-size:16px;font-weight:500">운영자 로그인</span></h1>
+    <h1>망원경 실습<br><span class="mute" style="font-size:16px;font-weight:500">운영자 로그인</span></h1>
     <input class="field" id="email" type="email" autocomplete="username" value="operator@nysc-telescope.com" required>
     <input class="field" id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
     <div class="err" id="loginErr"></div>
@@ -134,7 +134,7 @@ header h1{font-size:22px;margin:0;white-space:nowrap;letter-spacing:-.5px}
 <div id="app" hidden>
   <!-- 로비 -->
   <div id="lobbyV">
-    <header><h1>🔭 망원경 정답 맞히기</h1><span class="sp"></span><button class="btn ghost sm" id="logout">로그아웃</button></header>
+    <header><h1>🔭 망원경 실습</h1><span class="sp"></span><button class="btn ghost sm" id="logout">로그아웃</button></header>
     <div class="lobby">
       <div class="card">
         <h2>새 방 만들기</h2>
@@ -151,7 +151,7 @@ header h1{font-size:22px;margin:0;white-space:nowrap;letter-spacing:-.5px}
   <!-- 방 -->
   <div id="roomV" hidden>
     <header>
-      <h1>🔭 망원경</h1>
+      <h1>🔭 망원경 실습</h1>
       <div class="rinfo"><span class="rn" id="rn"></span><span class="rs" id="rs"></span></div>
       <div class="ctl">
         <button class="btn go" id="gradeBtn">채점하기</button>
@@ -213,7 +213,7 @@ async function loadRooms() {
   const box = $('rooms');
   if (!list.length) { box.innerHTML = '<div class="empty">아직 만든 방이 없습니다</div>'; return; }
   box.innerHTML = list.map((r) => `<div class="rrow"><div class="t"><b>${esc(r.name)}</b><span>${esc(r.operator || '운영자 미입력')} · ${hm(r.created_at)} · 참가 ${r.people}명 / 제출 ${r.submitted}명${r.graded_at ? ' · 채점 완료' : ''}</span></div>
-    <span class="tag ${r.status === 'open' ? 'ok' : ''}">${r.status === 'open' ? '운영중' : '종료'}</span>
+    <span class="tag ok">운영중</span>
     <button class="btn sm" data-in="${r.id}">입장</button><button class="btn sm danger" data-del="${r.id}" data-nm="${esc(r.name)}">삭제</button></div>`).join('');
   box.querySelectorAll('[data-in]').forEach((b) => { b.onclick = () => openRoom(b.dataset.in); });
   box.querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => {
@@ -241,11 +241,10 @@ async function refresh() {
   render();
 }
 function render() {
-  const r = st.room, open = r.status === 'open', graded = !!r.graded_at;
+  const r = st.room, graded = !!r.graded_at;
   $('rn').textContent = r.name; $('rs').textContent = r.operator ? '운영자 ' + r.operator : '';
-  $('badge').className = 'badge' + (open ? ' open' : ''); $('badge').textContent = open ? '운영중' : '종료됨';
+  $('badge').className = 'badge open'; $('badge').textContent = '운영중';
   $('rlink').value = `${location.origin}/c/${r.token}`;
-  $('stBtn').textContent = open ? '방 종료' : '방 다시 열기';
   $('gradeBtn').textContent = graded ? '다시 채점하기' : '채점하기';
   $('ungradeBtn').hidden = !graded;
   $('pcnt').textContent = `(${st.people.filter((p) => p.online).length}/${st.people.length}명 접속)`;
@@ -288,9 +287,8 @@ $('ungradeBtn').onclick = async () => {
   try { await rpc('ungrade_room', { p_room: rid }); await refresh(); } catch (_) { toast('실패'); }
 };
 $('stBtn').onclick = async () => {
-  const open = st.room.status === 'open';
-  if (open && !confirm('방을 종료하면 참가자가 더 이상 입장·제출할 수 없습니다. 종료할까요?')) return;
-  try { await rpc(open ? 'close_room' : 'reopen_room', { p_room: rid }); await refresh(); } catch (_) { toast('실패'); }
+  if (!confirm('방을 종료하면 이 방과 참가자가 제출한 모든 정답이 삭제되고, 참가자는 더 이상 접속할 수 없습니다.\n되돌릴 수 없습니다. 종료할까요?')) return;
+  try { await rpc('delete_room', { p_room: rid }); toast('방이 종료되어 삭제되었습니다'); showLobby(); } catch (_) { toast('방 종료에 실패했습니다'); }
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('rlink').value); toast('링크를 복사했습니다'); } catch (_) { $('rlink').select(); toast('길게 눌러 복사하세요'); } };
 function qrSvg(text) {

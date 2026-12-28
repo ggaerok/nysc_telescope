@@ -125,16 +125,6 @@ begin
   return row_to_json(r);
 end $$;
 
-create or replace function public.close_room(p_room uuid) returns void
-language plpgsql security definer set search_path=public as $$
-begin if not is_admin() then raise exception 'forbidden'; end if;
-  update rooms set status='closed' where id=p_room; end $$;
-
-create or replace function public.reopen_room(p_room uuid) returns void
-language plpgsql security definer set search_path=public as $$
-begin if not is_admin() then raise exception 'forbidden'; end if;
-  update rooms set status='open' where id=p_room; end $$;
-
 create or replace function public.delete_room(p_room uuid) returns void
 language plpgsql security definer set search_path=public as $$
 begin if not is_admin() then raise exception 'forbidden'; end if;
@@ -189,6 +179,5 @@ begin if not is_admin() then raise exception 'forbidden'; end if;
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.get_open_room(text), public.join_room(uuid,uuid,text,text),
   public.heartbeat(uuid,uuid), public.submit_answers(uuid,uuid,text,text,jsonb) to anon, authenticated;
-grant execute on function public.list_rooms(), public.open_room(text,text,text), public.close_room(uuid),
-  public.reopen_room(uuid), public.delete_room(uuid), public.get_room_state(uuid), public.get_answer_key(),
+grant execute on function public.list_rooms(), public.open_room(text,text,text), public.delete_room(uuid), public.get_room_state(uuid), public.get_answer_key(),
   public.grade_room(uuid), public.ungrade_room(uuid), public.is_admin() to authenticated;

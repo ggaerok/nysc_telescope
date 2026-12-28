@@ -81,6 +81,7 @@ body.editing .hint{display:none}
 /* 제출 완료 */
 #done{align-items:center;justify-content:center;text-align:center;gap:10px;padding:0 20px}
 #done .big{font-size:58px}
+.row2{display:flex;gap:10px;margin-top:8px}
 #done h2{margin:0;font-size:26px}
 #done p{margin:0;color:var(--mute);max-width:85%}
 #toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:9px 18px;border-radius:999px;z-index:30;font-weight:600;white-space:nowrap}
@@ -114,7 +115,7 @@ body.editing .hint{display:none}
   <!-- 제출 완료 -->
   <div class="scr" id="done" hidden>
     <div class="big">✅</div><h2>제출되었습니다</h2><p id="dMsg"></p>
-    <button class="btn ghost" id="redo" style="margin-top:8px">정답 수정하기</button>
+    <div class="row2"><button class="btn ghost" id="redo">정답 수정하기</button><button class="btn ghost" id="quit">창 닫기</button></div>
   </div>
   <div id="modal" hidden></div>
   <div id="toast" hidden></div>
@@ -164,7 +165,7 @@ $('joinForm').addEventListener('submit', async (e) => {
   if (data.answers) answers = data.answers.slice(); else if (saved && saved.length === N) answers = saved;
   submitted = !!data.submitted; locked = !!data.locked;
   buildMarkers(); render();
-  hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); toast('방이 종료되었습니다', 5000); } }, 10000);
+  hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); modal('<h3>방이 종료되었습니다</h3><p>운영자가 방을 종료했습니다. 이 창을 닫아 주세요.</p>'); } }, 10000);
   if (submitted) showDone(); else show('map');
 });
 
@@ -285,6 +286,11 @@ function showDone() {
   $('redo').hidden = locked; show('done');
 }
 $('redo').onclick = () => { show('map'); };
+// 창 닫기: 브라우저가 허용하면 닫히고, 막으면 안내 문구를 보여 준다
+$('quit').onclick = () => {
+  clearInterval(hbT); window.close();
+  setTimeout(() => { modal('<h3>창을 닫아 주세요</h3><p>이 브라우저에서는 버튼으로 창을 닫을 수 없습니다. 브라우저의 탭 닫기 버튼으로 닫아 주세요. 제출한 정답은 저장되어 있습니다.</p><div class="row"><button class="btn ghost" id="mc">확인</button></div>'); $('mc').onclick = closeModal; }, 300);
+};
 window.addEventListener('load', init);
 </script>
 </body>
