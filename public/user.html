@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="screen-orientation" content="landscape">
+<title>망원경 정답 맞히기</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--card:rgba(255,255,255,.08);--ink:#eef2ff;--mute:#b6bfdc;--line:rgba(255,255,255,.18);--accent:#6a8dff;--ok:#7ef0c0;--warn:#ffd166;--danger:#ff6b81;--field:rgba(0,0,0,.4);--grad:linear-gradient(135deg,#5b8cff,#8a63ff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#070a1c}
+body{font:15px/1.4 "Noto Sans KR","Noto Sans","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}
+input{-webkit-user-select:text;user-select:text}
+#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,#2a1b6e 0,transparent 60%),radial-gradient(ellipse 70% 60% at 90% 90%,#0f3a6e 0,transparent 60%),#070a1c}
+.scr{position:absolute;inset:0;display:flex}
+.btn{border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:0 18px;height:40px;white-space:nowrap}
+.btn:active{filter:brightness(1.2)}
+.btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.btn.ok{background:linear-gradient(135deg,#2fa88a,#3b7cf6)}
+.btn:disabled{opacity:.45}
+.field{height:42px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field);outline:none;font-size:16px}
+.field:focus{border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* join */
+#join{align-items:center;justify-content:flex-start;padding:0 4%;gap:5%}
+#join .hero{flex:1;text-align:left}
+#join .hero .lg{font-size:46px;line-height:1}
+#join .hero h1{margin:6px 0 4px;font-size:26px;letter-spacing:-.5px}
+#join .hero p{margin:0;color:var(--mute)}
+#join .form{width:46%;display:flex;flex-direction:column;gap:9px}
+.err{color:var(--danger);font-size:13px;min-height:17px}
+#subErr{min-height:0;position:absolute;left:14px;bottom:4px;background:#10153a;border-radius:8px}
+/* map */
+#map{flex-direction:column}
+#vp{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#000}
+#content{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#content img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ff9b7a;color:#3a1408;border:3px solid #fff;font-weight:800;font-size:16px;display:grid;place-items:center;transform:scale(var(--k,1));box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+.mk.done{background:var(--ok);color:#06231a}
+.mk .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;background:rgba(16,21,58,.92);color:#fff;font-size:13px;padding:2px 7px;border-radius:7px;white-space:nowrap;font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(#070a1ccc,transparent);pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar .ttl{font-weight:800;font-size:15px;text-shadow:0 1px 4px #000;margin-right:auto;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.zoom .btn{width:46px;height:46px;padding:0;font-size:22px;background:rgba(16,21,58,.85);border:1px solid var(--line)}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(16,21,58,.85);padding:6px 14px;border-radius:999px;font-size:13px;color:var(--mute);pointer-events:none;white-space:nowrap}
+/* answer entry */
+#entry{position:absolute;left:0;top:0;right:0;z-index:5;display:flex;justify-content:flex-start;padding:10px 12px;background:rgba(3,5,18,.55);bottom:0}
+#entry .card{width:min(430px,70%);height:fit-content;display:flex;flex-direction:column;gap:10px;background:#10153a}
+#entry h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+#entry h3 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;display:grid;place-items:center;font-weight:800}
+#entry .row{display:flex;gap:8px}
+/* review */
+#review{flex-direction:column;padding:8px 14px;gap:8px}
+#review .top{display:flex;align-items:center;gap:8px}
+#review .top h2{margin:0;font-size:18px;margin-right:auto;white-space:nowrap}
+#review .top .field{height:38px;width:26%;font-size:15px}
+#rgrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(46px,1fr));gap:8px 14px}
+.ar{display:flex;align-items:center;gap:10px;padding:2px 10px;border-radius:14px;background:rgba(255,255,255,.09)}
+.ar i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;flex-shrink:0}
+.ar input{flex:1;min-width:0;height:38px;border:0;background:transparent;font-size:18px;font-weight:700;outline:none;border-bottom:1px dashed var(--line);border-radius:0}
+.ar input::placeholder{color:#6f7aa3;font-weight:400}
+/* done */
+#done{align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:10px}
+#done .big{font-size:58px}
+#done h2{margin:0;font-size:26px}
+#done p{margin:0;color:var(--mute);max-width:80%}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:9px 18px;border-radius:999px;z-index:30;font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 입장 -->
+  <div class="scr" id="join" hidden>
+    <div class="hero"><div class="lg">🔭</div><h1>망원경 정답 맞히기</h1><p id="roomName">방 확인 중…</p></div>
+    <form class="form card" id="joinForm">
+      <input class="field" id="grp" maxlength="30" placeholder="모둠 이름" autocomplete="off" required>
+      <input class="field" id="nm" maxlength="30" placeholder="이름" autocomplete="off" required>
+      <div class="err" id="joinErr"></div>
+      <button class="btn" type="submit" style="height:44px">입장하기</button>
+    </form>
+  </div>
+
+  <!-- 문제 지도 -->
+  <div class="scr" id="map" hidden>
+    <div id="vp"><div id="content"><img id="pimg" src="/problem.jpg" alt="문제 사진"></div></div>
+    <div class="bar"><span class="ttl" id="mapTtl"></span><button class="btn ok" id="toReview">입력한 정답 확인 (<span id="cnt">0</span>/10)</button></div>
+    <div class="zoom"><button class="btn" id="zin" aria-label="확대">＋</button><button class="btn" id="zout" aria-label="축소">－</button><button class="btn" id="zfit" aria-label="맞춤" style="font-size:13px">맞춤</button></div>
+    <div class="hint">번호를 누르면 정답을 입력할 수 있어요 · 두 손가락으로 확대/축소</div>
+    <div id="entry" hidden><div class="card"><h3><i id="eno">1</i>번 정답 입력</h3>
+      <input class="field" id="eval" maxlength="40" autocomplete="off" placeholder="정답을 입력하세요" enterkeyhint="done">
+      <div class="row"><button class="btn ghost" id="ecancel">취소</button><button class="btn ghost" id="eclear">지우기</button><button class="btn" id="eok" style="margin-left:auto">확인</button></div></div></div>
+  </div>
+
+  <!-- 입력한 정답 확인 -->
+  <div class="scr" id="review" hidden>
+    <div class="top"><h2>입력한 정답 확인</h2><input class="field" id="rgrp" maxlength="30" placeholder="모둠 이름"><input class="field" id="rnm" maxlength="30" placeholder="이름"><button class="btn ghost" id="toMap">← 사진으로</button><button class="btn" id="submit">제출하기</button></div>
+    <div id="rgrid"></div>
+    <div class="err" id="subErr"></div>
+  </div>
+
+  <!-- 제출 완료 -->
+  <div class="scr" id="done" hidden>
+    <div class="big" id="dIcon">✅</div><h2 id="dTitle">제출되었습니다</h2><p id="dMsg"></p>
+    <button class="btn ghost" id="redo" style="margin-top:8px">정답 수정하기</button>
+  </div>
+  <div id="toast" hidden></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const sb = supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+const token = decodeURIComponent((location.pathname.match(/\/c\/([^/]+)/) || [])[1] || new URLSearchParams(location.search).get('t') || '');
+let room = null, client = LS.get('tele_client'), answers = Array(10).fill(''), locked = false, curNo = 0, submitted = false, hbT = null;
+if (!client) { client = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); LS.set('tele_client', client); }
+function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
+
+// ---------- 가로 화면 강제 ----------
+// 세로로 들고 있어도 화면 전체를 가로로 돌려 보여준다(rot). 가로로 돌리면 그대로 표시.
+let rot = false, SW = 0, SH = 0, fullH = 0;
+function isPortrait() {
+  const t = screen.orientation && screen.orientation.type;
+  if (t) return t.startsWith('portrait');
+  return window.matchMedia('(orientation: portrait)').matches;
+}
+function layout() {
+  const iw = window.innerWidth, ih = window.innerHeight;
+  const portrait = isPortrait() && iw <= ih + 200;
+  const st = $('stage');
+  if (portrait) {
+    if (!rot) fullH = 0;
+    fullH = Math.max(fullH, ih); rot = true; // 키보드가 올라와도 가로 길이는 유지
+    SW = fullH; SH = iw;
+    st.style.width = SW + 'px'; st.style.height = SH + 'px';
+    st.style.transform = `translateX(${iw}px) rotate(90deg)`;
+  } else {
+    rot = false; fullH = 0; SW = iw; SH = ih;
+    st.style.width = SW + 'px'; st.style.height = SH + 'px'; st.style.transform = 'none';
+  }
+  if (typeof fit === 'function' && view.ready) fit(false);
+}
+const toLocal = (x, y) => (rot ? { x: y, y: window.innerWidth - x } : { x, y });
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(layout, 120));
+async function tryLock() {
+  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (_) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (_) {}
+}
+
+// ---------- 화면 전환 ----------
+function show(id) { ['join', 'map', 'review', 'done'].forEach((s) => { $(s).hidden = s !== id; }); if (id === 'map') requestAnimationFrame(() => fit(true)); }
+
+// ---------- 입장 ----------
+async function init() {
+  layout();
+  if (!token) { $('roomName').textContent = '잘못된 주소입니다'; show('join'); $('joinForm').hidden = true; return; }
+  show('join');
+  $('grp').value = LS.get('tele_grp') || ''; $('nm').value = LS.get('tele_nm') || '';
+  const { data } = await sb.rpc('get_open_room', { p_token: token });
+  if (!data) { $('roomName').textContent = '종료되었거나 없는 방입니다'; $('joinForm').hidden = true; return; }
+  room = data; $('roomName').textContent = data.name;
+}
+$('joinForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('joinErr').textContent = '';
+  tryLock();
+  const g = $('grp').value.trim(), n = $('nm').value.trim();
+  const { data, error } = await sb.rpc('join_room', { p_room: room.id, p_client: client, p_grp: g, p_name: n });
+  if (error) { $('joinErr').textContent = /room_closed/.test(error.message) ? '종료된 방입니다' : '입장하지 못했습니다. 다시 시도하세요'; return; }
+  LS.set('tele_grp', g); LS.set('tele_nm', n);
+  $('rgrp').value = g; $('rnm').value = n; $('mapTtl').textContent = `${room.name} · ${g} ${n}`;
+  const saved = (() => { try { return JSON.parse(LS.get('tele_ans_' + room.id) || 'null'); } catch (_) { return null; } })();
+  if (data.answers) answers = data.answers.slice(); else if (saved) answers = saved;
+  submitted = !!data.submitted; locked = !!data.locked;
+  buildMarkers(); updateCnt();
+  hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); toast('방이 종료되었습니다', 5000); } }, 10000);
+  if (submitted) showDone(); else show('map');
+});
+
+// ---------- 확대/이동 ----------
+const view = { s: 1, x: 0, y: 0, base: 1, w: 0, h: 0, ready: false };
+const vp = $('vp'), content = $('content');
+function fit(reset) {
+  const W = SW, H = SH; if (!W || !H) return;
+  const r = IMG_RATIO; let w = W, h = W / r; if (h > H) { h = H; w = H * r; }
+  view.w = w; view.h = h; content.style.width = w + 'px'; content.style.height = h + 'px';
+  if (reset || !view.ready) { view.s = 1; view.x = (W - w) / 2; view.y = (H - h) / 2; }
+  view.ready = true; apply();
+}
+function clamp() {
+  const W = SW, H = SH, cw = view.w * view.s, ch = view.h * view.s;
+  view.x = cw <= W ? (W - cw) / 2 : Math.min(0, Math.max(W - cw, view.x));
+  view.y = ch <= H ? (H - ch) / 2 : Math.min(0, Math.max(H - ch, view.y));
+}
+function apply() { clamp(); content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; content.style.setProperty('--k', Math.min(1, .72 + (view.s - 1) * .14) / view.s); }
+function zoomAt(f, cx, cy) {
+  const ns = Math.min(8, Math.max(1, view.s * f)); const k = ns / view.s;
+  view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; apply();
+}
+$('zin').onclick = () => zoomAt(1.5, SW / 2, SH / 2);
+$('zout').onclick = () => zoomAt(1 / 1.5, SW / 2, SH / 2);
+$('zfit').onclick = () => fit(true);
+const ptrs = new Map(); let g = null;
+vp.addEventListener('pointerdown', (e) => {
+  ptrs.set(e.pointerId, toLocal(e.clientX, e.clientY));
+  if (ptrs.size === 1) g = { moved: 0, target: e.target, sx: view.x, sy: view.y, p0: toLocal(e.clientX, e.clientY) };
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; g = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y), moved: 99 }; }
+});
+vp.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId) || !g) return;
+  const p = toLocal(e.clientX, e.clientY), prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
+  if (ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (g.d) zoomAt(d / g.d, (a.x + b.x) / 2, (a.y + b.y) / 2); g.d = d; g.moved = 99; return;
+  }
+  const dx = p.x - g.p0.x, dy = p.y - g.p0.y; g.moved = Math.max(g.moved, Math.hypot(dx, dy));
+  if (g.moved > 6) { view.x = g.sx + dx; view.y = g.sy + dy; apply(); }
+});
+function up(e) {
+  const had = ptrs.delete(e.pointerId);
+  if (had && g && !g.pinch && g.moved <= 6 && ptrs.size === 0) { const m = g.target && g.target.closest && g.target.closest('.mk'); if (m) openEntry(+m.dataset.no); }
+  if (ptrs.size === 0) g = null; else if (ptrs.size === 1) { const [p] = [...ptrs.values()]; g = { moved: 99, sx: view.x, sy: view.y, p0: p, target: null }; }
+}
+vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+vp.addEventListener('wheel', (e) => { e.preventDefault(); const p = toLocal(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
+
+// ---------- 번호/정답 입력 ----------
+function buildMarkers() {
+  content.querySelectorAll('.mk').forEach((n) => n.remove());
+  MARKERS.forEach((m, i) => {
+    const d = document.createElement('div'); d.className = 'mk'; d.dataset.no = i + 1; d.style.left = m[0] * 100 + '%'; d.style.top = m[1] * 100 + '%'; d.textContent = i + 1; content.appendChild(d);
+  });
+  refreshMarkers();
+}
+function refreshMarkers() {
+  content.querySelectorAll('.mk').forEach((d) => {
+    const a = answers[+d.dataset.no - 1]; d.classList.toggle('done', !!a);
+    let l = d.querySelector('.lb'); if (a) { if (!l) { l = document.createElement('span'); l.className = 'lb'; d.appendChild(l); } l.textContent = a; } else if (l) l.remove();
+  });
+}
+function updateCnt() { $('cnt').textContent = answers.filter((a) => a.trim()).length; refreshMarkers(); LS.set('tele_ans_' + room.id, JSON.stringify(answers)); }
+function openEntry(no) {
+  if (locked) { toast('채점이 시작되어 수정할 수 없습니다'); return; }
+  curNo = no; $('eno').textContent = no; $('eval').value = answers[no - 1] || ''; $('entry').hidden = false; setTimeout(() => $('eval').focus(), 60);
+}
+function closeEntry() { $('entry').hidden = true; $('eval').blur(); }
+function saveEntry() { answers[curNo - 1] = $('eval').value.trim(); submitted && (submitted = false); updateCnt(); closeEntry(); }
+$('eok').onclick = saveEntry; $('ecancel').onclick = closeEntry;
+$('eclear').onclick = () => { $('eval').value = ''; $('eval').focus(); };
+$('eval').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveEntry(); } });
+
+// ---------- 입력한 정답 확인 ----------
+function buildReview() {
+  $('rgrid').innerHTML = answers.map((a, i) => `<div class="ar"><i>${i + 1}</i><input data-i="${i}" maxlength="40" value="" placeholder="미입력" autocomplete="off"></div>`).join('');
+  $('rgrid').querySelectorAll('input').forEach((inp) => { inp.value = answers[+inp.dataset.i]; inp.oninput = () => { answers[+inp.dataset.i] = inp.value; }; inp.onblur = () => { answers[+inp.dataset.i] = inp.value.trim(); updateCnt(); }; });
+  $('subErr').textContent = '';
+}
+$('toReview').onclick = () => { buildReview(); show('review'); };
+$('toMap').onclick = () => { answers = answers.map((a) => a.trim()); updateCnt(); show('map'); };
+$('submit').onclick = async () => {
+  answers = answers.map((a) => a.trim()); const g = $('rgrp').value.trim(), n = $('rnm').value.trim();
+  if (!g || !n) { $('subErr').textContent = '모둠 이름과 이름을 입력하세요'; return; }
+  const blank = answers.map((a, i) => (a ? 0 : i + 1)).filter(Boolean);
+  if (blank.length && !confirm(`${blank.join(', ')}번이 비어 있습니다.\n그대로 제출할까요?`)) return;
+  $('submit').disabled = true;
+  const { error } = await sb.rpc('submit_answers', { p_room: room.id, p_client: client, p_grp: g, p_name: n, p_answers: answers });
+  $('submit').disabled = false;
+  if (error) { $('subErr').textContent = /graded/.test(error.message) ? '이미 채점이 시작되어 제출할 수 없습니다' : /room_closed/.test(error.message) ? '방이 종료되었습니다' : '제출 실패: 네트워크를 확인하고 다시 눌러 주세요'; return; }
+  LS.set('tele_grp', g); LS.set('tele_nm', n); $('mapTtl').textContent = `${room.name} · ${g} ${n}`; submitted = true; updateCnt(); showDone();
+};
+function showDone() {
+  $('dMsg').textContent = locked ? '채점이 시작되어 더 이상 수정할 수 없습니다.' : '운영자가 채점할 때까지 기다려 주세요. 필요하면 수정해서 다시 제출할 수 있습니다.';
+  $('redo').hidden = locked; show('done');
+}
+$('redo').onclick = () => { buildMarkers(); show('map'); };
+window.addEventListener('load', init);
+</script>
+</body>
+</html>

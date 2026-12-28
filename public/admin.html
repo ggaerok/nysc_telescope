@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>망원경 정답 맞히기 · 운영자</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+<style>
+
+:root{color-scheme:dark;--bg:#070a1c;--card:rgba(255,255,255,.07);--ink:#eef2ff;--mute:#b6bfdc;--line:rgba(255,255,255,.16);--accent:#6a8dff;--ok:#7ef0c0;--warn:#ffd166;--danger:#ff6b81;--soft:rgba(255,255,255,.09);--field:rgba(0,0,0,.35);--ok-bg:rgba(126,240,192,.14);--bar:rgba(255,255,255,.12);--grad:linear-gradient(135deg,#5b8cff,#8a63ff);--hh:78px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 "Noto Sans KR","Noto Sans","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);min-width:1200px;overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,#2a1b6e 0,transparent 60%),radial-gradient(ellipse 70% 60% at 90% 90%,#0f3a6e 0,transparent 60%),#070a1c fixed}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9;
+  background-image:radial-gradient(1.2px 1.2px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 130px 20px,#cfd8ff,transparent),radial-gradient(1.4px 1.4px at 210px 130px,#fff,transparent),radial-gradient(1px 1px at 90px 190px,#ffe9b0,transparent),radial-gradient(1.2px 1.2px at 260px 240px,#cfd8ff,transparent),radial-gradient(1px 1px at 20px 270px,#fff,transparent);
+  background-size:300px 300px}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 70px 100px,#fff,transparent),radial-gradient(1.5px 1.5px at 250px 40px,#e6ecff,transparent),radial-gradient(1px 1px at 330px 220px,#fff,transparent),radial-gradient(1.2px 1.2px at 150px 330px,#ffe9b0,transparent),radial-gradient(1px 1px at 380px 360px,#cfd8ff,transparent);background-size:410px 410px}
+#app,.gate{position:relative;z-index:1}
+button,input,textarea{font:inherit;color:inherit}
+.btn{white-space:nowrap;flex-shrink:0;min-height:42px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn.danger{background:var(--danger)}
+.btn.sm{min-height:34px;padding:0 14px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+.field{height:42px;width:100%;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--field);outline:none}
+.field::placeholder{color:#8f99bd}
+.field:focus{border-color:var(--accent)}
+.mute{color:var(--mute)}
+/* login / setup */
+.gate{height:100vh;display:grid;place-items:center}
+.gate .box{width:400px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:34px 30px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gate h1{margin:0;font-size:24px;letter-spacing:-.5px}
+.gate .logo{font-size:44px;line-height:1}
+.err{color:var(--danger);font-size:13px;min-height:18px}
+header{height:var(--hh);display:flex;align-items:center;gap:12px;padding:0 24px}
+header h1{font-size:22px;margin:0;white-space:nowrap;letter-spacing:-.5px}
+.rinfo{display:flex;flex-direction:column;line-height:1.2;white-space:nowrap;margin-left:14px;padding-left:18px;border-left:1px solid var(--line)}
+.rinfo .rn{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.rinfo .rs{font-size:14px;color:var(--mute)}
+.ctl{display:flex;gap:10px;margin-left:10px}
+.ctl .btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.ctl .btn.go{background:var(--grad);border:0}
+.sp{flex:1}
+.badge{padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mute)}
+.badge.open{color:var(--ok)}.badge.open::before{content:"● "}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:17px;font-weight:800}
+.card .head{display:flex;align-items:center;gap:8px}.card .head h2{flex:1}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:8px 20px 20px;height:calc(100vh - var(--hh))}
+.col{min-height:0;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.ppl,.sub{padding:0;overflow:hidden;min-width:0;flex:1;min-height:0}
+.ppl .head,.sub .head{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+#plist{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.07)}
+.pr .d{width:9px;height:9px;border-radius:50%;background:#6b7394;flex-shrink:0}
+.pr.on .d{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pr .t{flex:1;min-width:0}.pr .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .t span{font-size:11px;color:var(--mute)}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.link{display:flex;gap:6px}.link input{font-size:13px;height:40px}
+.empty{margin:auto;color:var(--mute);text-align:center;padding:30px}
+#boxes{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-content:start}
+.bx{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:18px;padding:18px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ink);min-height:130px}
+.bx:hover{background:rgba(255,255,255,.15);border-color:var(--accent)}
+.bx .g{font-size:13px;color:var(--mute)}.bx .n{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.bx .tm{font-size:12px;color:var(--mute);margin-top:auto}
+.bx .sc{font-size:30px;font-weight:800;color:var(--ok)}.bx .sc small{font-size:14px;color:var(--mute);font-weight:500}
+.bx.low .sc{color:var(--warn)}
+/* lobby */
+.lobby{max-width:1100px;margin:0 auto;padding:24px 24px 60px;display:flex;flex-direction:column;gap:18px}
+.lobby h2{margin:0;font-size:24px;letter-spacing:-.5px}
+.newrow{display:grid;grid-template-columns:1fr 200px auto;gap:10px;align-items:center}
+.rrow{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07)}
+.rrow .t{flex:1;min-width:0}.rrow .t b{font-size:17px}.rrow .t span{display:block;font-size:13px;color:var(--mute)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(3,5,18,.72);display:flex;align-items:center;justify-content:center;padding:24px}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:#10153a;border:1px solid var(--line);border-radius:26px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.sheet.wide{width:min(1180px,100%)}
+.sheet h3{margin:0;font-size:22px;letter-spacing:-.5px}
+.sheet .sub2{color:var(--mute);font-size:14px;margin-top:-8px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.ar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);min-height:52px}
+.ar i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.ar b{flex:1;font-size:18px;word-break:break-all}.ar b.none{color:#7a84aa;font-weight:400;font-size:15px}
+.ar .mk{font-weight:900;font-size:20px}.ar.right{background:var(--ok-bg)}.ar.right .mk{color:var(--ok)}
+.ar.wrong{background:rgba(255,107,129,.13)}.ar.wrong .mk{color:var(--danger)}
+.ar small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.big{font-size:40px;font-weight:800;color:var(--ok);text-align:right}.big small{font-size:18px;color:var(--mute);font-weight:500}
+.mrow{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.keywrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;line-height:0;background:#000}
+.mapbox img{width:100%;display:block}
+.mapbox .pin{position:absolute;transform:translate(-50%,-50%);line-height:1}
+.mapbox .pin i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;font-size:13px;border:2px solid #fff}
+.mapbox .pin span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;background:#10153a;color:#fff;font-weight:800;font-size:14px;padding:3px 8px;border-radius:7px;white-space:nowrap;line-height:1.2}
+.mapbox .pin.t span{top:auto;bottom:100%;margin:0 0 3px}
+.mapbox .pin.r span{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
+.mapbox .pin.l span{top:50%;left:auto;right:100%;transform:translateY(-50%);margin:0 4px 0 0}
+.keylist{display:flex;flex-direction:column;gap:7px}
+.krow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08)}
+.krow i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;font-size:13px}
+.krow b{flex:1;font-size:17px}.krow .tag{font-size:12px}.krow em{font-style:normal;color:var(--mute);font-size:13px}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 4px 0;border-top:1px solid var(--line);font-weight:800;font-size:20px}
+.total b{color:var(--ok);font-size:34px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:11px 20px;border-radius:999px;z-index:90;font-weight:600}
+#qr{position:fixed;inset:0;z-index:70;background:#05071a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;cursor:pointer}
+#qr h2{margin:0;font-size:clamp(28px,4.5vh,56px)}
+#qr .qrbox{width:min(70vh,86vw);height:min(70vh,86vw);background:#fff;padding:14px;border-radius:18px}
+#qr .qrbox svg{width:100%;height:100%;display:block}
+#qr .url{font-size:clamp(16px,2.6vh,30px);color:#cfd7e4;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="login" class="gate" hidden>
+  <form class="box" id="loginForm">
+    <div class="logo">🔭</div>
+    <h1>망원경 정답 맞히기<br><span class="mute" style="font-size:16px;font-weight:500">운영자 로그인</span></h1>
+    <input class="field" id="email" type="email" autocomplete="username" value="operator@nysc-telescope.com" required>
+    <input class="field" id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit">로그인</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <!-- 로비 -->
+  <div id="lobbyV">
+    <header><h1>🔭 망원경 정답 맞히기</h1><span class="sp"></span><button class="btn ghost sm" id="logout">로그아웃</button></header>
+    <div class="lobby">
+      <div class="card">
+        <h2>새 방 만들기</h2>
+        <form class="newrow" id="newForm">
+          <input class="field" id="rname" maxlength="40" placeholder="방 이름 (예: 12월 28일 오후반)" required>
+          <input class="field" id="rop" maxlength="30" placeholder="운영자 이름">
+          <button class="btn" type="submit">방 만들기</button>
+        </form>
+      </div>
+      <div class="card"><div class="head"><h2>방 목록</h2><button class="btn ghost sm" id="reload">새로고침</button></div><div id="rooms" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    </div>
+  </div>
+
+  <!-- 방 -->
+  <div id="roomV" hidden>
+    <header>
+      <h1>🔭 망원경</h1>
+      <div class="rinfo"><span class="rn" id="rn"></span><span class="rs" id="rs"></span></div>
+      <div class="ctl">
+        <button class="btn go" id="gradeBtn">채점하기</button>
+        <button class="btn" id="ungradeBtn" hidden>채점 취소</button>
+        <button class="btn" id="keyBtn">정답 화면</button>
+        <button class="btn" id="stBtn">방 종료</button>
+      </div>
+      <span class="sp"></span>
+      <span class="badge" id="badge"></span>
+      <button class="btn ghost sm" id="back">← 방 목록</button>
+    </header>
+    <div class="grid">
+      <div class="col">
+        <div class="card"><h2>참가 링크</h2>
+          <div class="link"><input class="field" id="rlink" readonly><button class="btn sm" id="copy">복사</button></div>
+          <button class="btn ghost" id="qrBtn">QR 크게 보기</button></div>
+        <div class="card ppl"><div class="head"><h2>참가자 <span class="mute" id="pcnt" style="font-weight:500;font-size:14px"></span></h2></div><div id="plist"></div></div>
+      </div>
+      <div class="col"><div class="card sub"><div class="head"><h2>제출 현황 <span class="mute" id="scnt" style="font-weight:500;font-size:14px"></span></h2></div><div id="boxes"></div></div></div>
+    </div>
+  </div>
+</div>
+<div id="qr" hidden><h2 id="qrt"></h2><div class="qrbox" id="qrbox"></div><div class="url" id="qru"></div><div class="mute">화면을 누르면 닫힙니다</div></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const C = window.APP_CONFIG;
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+let rid = null, st = null, key = null, pollT = null;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(t, ms = 2400) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
+function newToken() { const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; const b = new Uint8Array(14); crypto.getRandomValues(b); return Array.from(b, (x) => a[x % 36]).join(''); }
+const z2 = (n) => String(n).padStart(2, '0');
+const hm = (iso) => { const d = new Date(iso); return `${z2(d.getMonth() + 1)}/${z2(d.getDate())} ${z2(d.getHours())}:${z2(d.getMinutes())}`; };
+async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args || {}); if (error) { console.error(fn, error); throw error; } return data; }
+
+// ---------- 로그인 ----------
+(async () => { const { data } = await sb.auth.getSession(); if (data.session) enter(); else { $('login').hidden = false; } })();
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  if (error) { $('loginErr').textContent = '로그인 실패: 이메일/비밀번호를 확인하세요'; return; }
+  $('pw').value = ''; enter();
+});
+$('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+async function enter() { $('login').hidden = true; $('app').hidden = false; showLobby(); }
+
+// ---------- 로비 ----------
+async function showLobby() {
+  rid = null; clearInterval(pollT); $('roomV').hidden = true; $('lobbyV').hidden = false; loadRooms();
+}
+async function loadRooms() {
+  let list = []; try { list = await rpc('list_rooms'); } catch (_) { toast('목록을 불러오지 못했습니다'); return; }
+  const box = $('rooms');
+  if (!list.length) { box.innerHTML = '<div class="empty">아직 만든 방이 없습니다</div>'; return; }
+  box.innerHTML = list.map((r) => `<div class="rrow"><div class="t"><b>${esc(r.name)}</b><span>${esc(r.operator || '운영자 미입력')} · ${hm(r.created_at)} · 참가 ${r.people}명 / 제출 ${r.submitted}명${r.graded_at ? ' · 채점 완료' : ''}</span></div>
+    <span class="tag ${r.status === 'open' ? 'ok' : ''}">${r.status === 'open' ? '운영중' : '종료'}</span>
+    <button class="btn sm" data-in="${r.id}">입장</button><button class="btn sm danger" data-del="${r.id}" data-nm="${esc(r.name)}">삭제</button></div>`).join('');
+  box.querySelectorAll('[data-in]').forEach((b) => { b.onclick = () => openRoom(b.dataset.in); });
+  box.querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => {
+    if (!confirm(`'${b.dataset.nm}' 방과 제출 기록이 모두 삭제됩니다. 삭제할까요?`)) return;
+    if (!confirm('정말 삭제합니다. 되돌릴 수 없습니다.')) return;
+    try { await rpc('delete_room', { p_room: b.dataset.del }); loadRooms(); } catch (_) { toast('삭제 실패'); } }; });
+}
+$('reload').onclick = loadRooms;
+$('newForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { const r = await rpc('open_room', { p_name: $('rname').value, p_operator: $('rop').value, p_token: newToken() }); $('rname').value = ''; openRoom(r.id); }
+  catch (_) { toast('방을 만들지 못했습니다'); }
+});
+
+// ---------- 방 ----------
+async function openRoom(id) {
+  rid = id; $('lobbyV').hidden = true; $('roomV').hidden = false;
+  if (!key) { try { key = await rpc('get_answer_key'); } catch (_) { key = []; } }
+  await refresh(); clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden && !$('modal').innerHTML) refresh(); }, 5000);
+}
+$('back').onclick = showLobby;
+async function refresh() {
+  if (!rid) return;
+  try { st = await rpc('get_room_state', { p_room: rid }); } catch (_) { return; }
+  render();
+}
+function render() {
+  const r = st.room, open = r.status === 'open', graded = !!r.graded_at;
+  $('rn').textContent = r.name; $('rs').textContent = r.operator ? '운영자 ' + r.operator : '';
+  $('badge').className = 'badge' + (open ? ' open' : ''); $('badge').textContent = open ? '운영중' : '종료됨';
+  $('rlink').value = `${location.origin}/c/${r.token}`;
+  $('stBtn').textContent = open ? '방 종료' : '방 다시 열기';
+  $('gradeBtn').textContent = graded ? '다시 채점하기' : '채점하기';
+  $('ungradeBtn').hidden = !graded;
+  $('pcnt').textContent = `(${st.people.filter((p) => p.online).length}/${st.people.length}명 접속)`;
+  $('plist').innerHTML = st.people.length ? st.people.map((p) => `<div class="pr ${p.online ? 'on' : ''}"><span class="d"></span><div class="t"><b>${esc(p.name)}</b><span>${esc(p.grp)}</span></div><span class="tag ${p.submitted ? 'ok' : ''}">${p.submitted ? '제출' : '작성 중'}</span></div>`).join('') : '<div class="empty">아직 참가자가 없습니다<br>링크 또는 QR로 입장하게 하세요</div>';
+  $('scnt').textContent = `(${st.subs.length}명 제출${graded ? ' · 채점 완료' : ''})`;
+  $('boxes').innerHTML = st.subs.length ? st.subs.map((s, i) => `<button class="bx ${s.score != null && s.score < 60 ? 'low' : ''}" data-i="${i}"><span class="g">${esc(s.grp)}</span><span class="n">${esc(s.name)}</span>${s.score != null ? `<span class="sc">${s.score}<small> / 100점</small></span>` : ''}<span class="tm">제출 ${hm(s.submitted_at)}</span></button>`).join('') : '<div class="empty" style="grid-column:1/-1">제출된 정답이 아직 없습니다</div>';
+  $('boxes').querySelectorAll('.bx').forEach((b) => { b.onclick = () => showSub(st.subs[+b.dataset.i]); });
+}
+function closeModal() { $('modal').innerHTML = ''; $('modal').hidden = true; refresh(); }
+function showSub(s) {
+  const graded = s.score != null;
+  const rows = s.answers.map((a, i) => {
+    const ok = graded ? s.results[i] : null;
+    return `<div class="ar ${ok === true ? 'right' : ok === false ? 'wrong' : ''}"><i>${i + 1}</i><b class="${a ? '' : 'none'}">${a ? esc(a) : '(미입력)'}${ok === false && key[i] ? `<small>정답: ${esc(key[i].answer)}</small>` : ''}</b>${ok === null ? '' : `<span class="mk">${ok ? '○' : '✕'}</span>`}</div>`;
+  }).join('');
+  $('modal').hidden = false;
+  $('modal').innerHTML = `<div class="modal" id="mbg"><div class="sheet"><h3>${esc(s.name)}</h3><div class="sub2">${esc(s.grp)} · 제출 ${hm(s.submitted_at)}</div>
+    ${graded ? `<div class="big">${s.score}<small> / 100점</small></div>` : ''}<div class="ans">${rows}</div><div class="mrow"><button class="btn" id="mx">닫기</button></div></div></div>`;
+  $('mx').onclick = closeModal; $('mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+}
+function showKey() {
+  const pos = { 7: 'r', 8: 'r', 9: 't', 10: 'l' };
+  const pins = key.map((k, i) => `<div class="pin ${pos[k.no] || ''}" style="left:${MARKERS[i][0] * 100}%;top:${MARKERS[i][1] * 100}%"><i>${k.no}</i><span>${esc(k.answer)}</span></div>`).join('');
+  const total = key.reduce((a, k) => a + k.points, 0);
+  const list = key.map((k) => `<div class="krow"><i>${k.no}</i><b>${esc(k.answer)}</b><span class="tag">${esc(k.kind)}</span><em>${k.points}점</em></div>`).join('');
+  $('modal').hidden = false;
+  $('modal').innerHTML = `<div class="modal" id="mbg"><div class="sheet wide"><h3>정답 화면 <span class="mute" style="font-size:16px;font-weight:500">· 100점 만점</span></h3>
+   <div class="keywrap"><div class="mapbox"><img src="/problem.jpg" alt="문제 사진">${pins}</div><div class="keylist">${list}<div class="total"><span>총점</span><b>${total}점</b></div></div></div>
+   <div class="mrow"><button class="btn" id="mx">닫기</button></div></div></div>`;
+  $('mx').onclick = closeModal; $('mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+}
+$('keyBtn').onclick = showKey;
+$('gradeBtn').onclick = async () => {
+  if (!st.subs.length) { toast('제출된 정답이 없습니다'); return; }
+  if (!confirm(`제출된 ${st.subs.length}명의 정답을 채점합니다.\n채점 후에는 참가자가 다시 제출할 수 없습니다.`)) return;
+  try { await rpc('grade_room', { p_room: rid }); await refresh(); toast('채점이 완료되었습니다'); } catch (_) { toast('채점 실패'); }
+};
+$('ungradeBtn').onclick = async () => {
+  if (!confirm('채점 결과를 지우고 참가자가 다시 제출할 수 있게 합니다. 진행할까요?')) return;
+  try { await rpc('ungrade_room', { p_room: rid }); await refresh(); } catch (_) { toast('실패'); }
+};
+$('stBtn').onclick = async () => {
+  const open = st.room.status === 'open';
+  if (open && !confirm('방을 종료하면 참가자가 더 이상 입장·제출할 수 없습니다. 종료할까요?')) return;
+  try { await rpc(open ? 'close_room' : 'reopen_room', { p_room: rid }); await refresh(); } catch (_) { toast('실패'); }
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('rlink').value); toast('링크를 복사했습니다'); } catch (_) { $('rlink').select(); toast('길게 눌러 복사하세요'); } };
+function qrSvg(text) {
+  const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
+  const size = n + m * 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+let qrP = null;
+function loadQr() { if (window.qrcode) return Promise.resolve(); if (!qrP) qrP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/qrcode.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return qrP; }
+$('qrBtn').onclick = async () => {
+  await loadQr(); $('qrbox').innerHTML = qrSvg($('rlink').value); $('qrt').textContent = st.room.name; $('qru').textContent = $('rlink').value; $('qr').hidden = false;
+};
+$('qr').onclick = () => { $('qr').hidden = true; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('qr').hidden) $('qr').hidden = true; else if ($('modal').innerHTML) closeModal(); } });
+</script>
+</body>
+</html>
