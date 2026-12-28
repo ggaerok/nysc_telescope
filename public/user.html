@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="screen-orientation" content="landscape">
 <title>망원경 정답 맞히기</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +18,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-ac
 body{font:15px/1.4 "Noto Sans KR","Noto Sans","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
 input{-webkit-user-select:text;user-select:text}
-#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;
+#stage{position:fixed;left:0;top:0;overflow:hidden;
   background:radial-gradient(ellipse 80% 60% at 20% 10%,#2a1b6e 0,transparent 60%),radial-gradient(ellipse 70% 60% at 90% 90%,#0f3a6e 0,transparent 60%),#070a1c}
 .scr{position:absolute;inset:0;display:flex}
 .btn{border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:0 18px;height:40px;white-space:nowrap}
@@ -31,49 +30,60 @@ input{-webkit-user-select:text;user-select:text}
 .field:focus{border-color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 /* join */
-#join{align-items:center;justify-content:flex-start;padding:0 4%;gap:5%}
-#join .hero{flex:1;text-align:left}
-#join .hero .lg{font-size:46px;line-height:1}
-#join .hero h1{margin:6px 0 4px;font-size:26px;letter-spacing:-.5px}
+#join{flex-direction:column;align-items:stretch;justify-content:center;padding:0 22px;gap:18px}
+#join .hero{text-align:center}
+#join .hero .lg{font-size:54px;line-height:1}
+#join .hero h1{margin:8px 0 4px;font-size:25px;letter-spacing:-.5px}
 #join .hero p{margin:0;color:var(--mute)}
-#join .form{width:46%;display:flex;flex-direction:column;gap:9px}
+#join .form{display:flex;flex-direction:column;gap:10px}
 .err{color:var(--danger);font-size:13px;min-height:17px}
-#subErr{min-height:0;position:absolute;left:14px;bottom:4px;background:#10153a;border-radius:8px}
 /* map */
 #map{flex-direction:column}
-#vp{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#000}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-shrink:0}
+.top .ttl{flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .cnt{font-weight:700;color:var(--ok);font-size:14px;white-space:nowrap}
+#vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#000}
 #content{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #content img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ff9b7a;color:#3a1408;border:3px solid #fff;font-weight:800;font-size:16px;display:grid;place-items:center;transform:scale(var(--k,1));box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
 .mk.done{background:var(--ok);color:#06231a}
 .mk .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;background:rgba(16,21,58,.92);color:#fff;font-size:13px;padding:2px 7px;border-radius:7px;white-space:nowrap;font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis}
-.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(#070a1ccc,transparent);pointer-events:none}
-.bar>*{pointer-events:auto}
-.bar .ttl{font-weight:800;font-size:15px;text-shadow:0 1px 4px #000;margin-right:auto;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zoom{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
-.zoom .btn{width:46px;height:46px;padding:0;font-size:22px;background:rgba(16,21,58,.85);border:1px solid var(--line)}
-.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(16,21,58,.85);padding:6px 14px;border-radius:999px;font-size:13px;color:var(--mute);pointer-events:none;white-space:nowrap}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px}
+.zoom .btn{width:44px;height:44px;padding:0;font-size:22px;background:rgba(16,21,58,.85);border:1px solid var(--line)}
+.hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(16,21,58,.85);padding:5px 12px;border-radius:999px;font-size:12px;color:var(--mute);pointer-events:none;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px 4px;flex-shrink:0}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:46px;justify-content:center}
+.chip b{font-size:12px;color:#ff9b7a}
+.chip span{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.chip.done{border-color:var(--ok);background:rgba(126,240,192,.12)}
+.chip.done b{color:var(--ok)}
+.bottom{padding:6px 12px calc(10px + env(safe-area-inset-bottom));flex-shrink:0}
+.bottom .btn{width:100%;height:48px;font-size:16px}
 /* answer entry */
-#entry{position:absolute;left:0;top:0;right:0;z-index:5;display:flex;justify-content:flex-start;padding:10px 12px;background:rgba(3,5,18,.55);bottom:0}
-#entry .card{width:min(430px,70%);height:fit-content;display:flex;flex-direction:column;gap:10px;background:#10153a}
+#entry{position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:rgba(3,5,18,.6)}
+#entry .card{width:100%;display:flex;flex-direction:column;gap:10px;background:#10153a}
 #entry h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
 #entry h3 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;display:grid;place-items:center;font-weight:800}
 #entry .row{display:flex;gap:8px}
 /* review */
-#review{flex-direction:column;padding:8px 14px;gap:8px}
-#review .top{display:flex;align-items:center;gap:8px}
-#review .top h2{margin:0;font-size:18px;margin-right:auto;white-space:nowrap}
-#review .top .field{height:38px;width:26%;font-size:15px}
-#rgrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(46px,1fr));gap:8px 14px}
-.ar{display:flex;align-items:center;gap:10px;padding:2px 10px;border-radius:14px;background:rgba(255,255,255,.09)}
+#review{flex-direction:column;padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:10px}
+#review h2{margin:0;font-size:19px}
+#review .who{display:flex;gap:8px}
+#review .who .field{height:40px;font-size:15px}
+#rgrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:7px}
+.ar{display:flex;align-items:center;gap:10px;padding:3px 12px;border-radius:14px;background:rgba(255,255,255,.09);min-height:46px;flex-shrink:0}
 .ar i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;flex-shrink:0}
 .ar input{flex:1;min-width:0;height:38px;border:0;background:transparent;font-size:18px;font-weight:700;outline:none;border-bottom:1px dashed var(--line);border-radius:0}
 .ar input::placeholder{color:#6f7aa3;font-weight:400}
+#review .acts{display:flex;gap:8px}
+#review .acts .btn{height:48px;font-size:16px}
+#review .acts .btn:last-child{flex:1}
 /* done */
 #done{align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:10px}
 #done .big{font-size:58px}
 #done h2{margin:0;font-size:26px}
 #done p{margin:0;color:var(--mute);max-width:80%}
+#done{padding:0 20px}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:9px 18px;border-radius:999px;z-index:30;font-weight:600;white-space:nowrap}
 </style>
 </head>
@@ -92,10 +102,13 @@ input{-webkit-user-select:text;user-select:text}
 
   <!-- 문제 지도 -->
   <div class="scr" id="map" hidden>
-    <div id="vp"><div id="content"><img id="pimg" src="/problem.jpg" alt="문제 사진"></div></div>
-    <div class="bar"><span class="ttl" id="mapTtl"></span><button class="btn ok" id="toReview">입력한 정답 확인 (<span id="cnt">0</span>/10)</button></div>
-    <div class="zoom"><button class="btn" id="zin" aria-label="확대">＋</button><button class="btn" id="zout" aria-label="축소">－</button><button class="btn" id="zfit" aria-label="맞춤" style="font-size:13px">맞춤</button></div>
-    <div class="hint">번호를 누르면 정답을 입력할 수 있어요 · 두 손가락으로 확대/축소</div>
+    <div class="top"><span class="ttl" id="mapTtl"></span><span class="cnt"><span id="cnt">0</span>/10 입력</span></div>
+    <div id="vp"><div id="content"><img id="pimg" src="/problem.jpg" alt="문제 사진"></div>
+      <div class="hint">번호를 눌러 정답 입력 · 두 손가락으로 확대</div>
+      <div class="zoom"><button class="btn" id="zin" aria-label="확대">＋</button><button class="btn" id="zout" aria-label="축소">－</button><button class="btn" id="zfit" aria-label="맞춤" style="font-size:13px">맞춤</button></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="bottom"><button class="btn ok" id="toReview">입력한 정답 확인</button></div>
     <div id="entry" hidden><div class="card"><h3><i id="eno">1</i>번 정답 입력</h3>
       <input class="field" id="eval" maxlength="40" autocomplete="off" placeholder="정답을 입력하세요" enterkeyhint="done">
       <div class="row"><button class="btn ghost" id="ecancel">취소</button><button class="btn ghost" id="eclear">지우기</button><button class="btn" id="eok" style="margin-left:auto">확인</button></div></div></div>
@@ -103,9 +116,11 @@ input{-webkit-user-select:text;user-select:text}
 
   <!-- 입력한 정답 확인 -->
   <div class="scr" id="review" hidden>
-    <div class="top"><h2>입력한 정답 확인</h2><input class="field" id="rgrp" maxlength="30" placeholder="모둠 이름"><input class="field" id="rnm" maxlength="30" placeholder="이름"><button class="btn ghost" id="toMap">← 사진으로</button><button class="btn" id="submit">제출하기</button></div>
+    <h2>입력한 정답 확인</h2>
+    <div class="who"><input class="field" id="rgrp" maxlength="30" placeholder="모둠 이름"><input class="field" id="rnm" maxlength="30" placeholder="이름"></div>
     <div id="rgrid"></div>
     <div class="err" id="subErr"></div>
+    <div class="acts"><button class="btn ghost" id="toMap">← 사진으로</button><button class="btn" id="submit">제출하기</button></div>
   </div>
 
   <!-- 제출 완료 -->
@@ -128,38 +143,15 @@ let room = null, client = LS.get('tele_client'), answers = Array(10).fill(''), l
 if (!client) { client = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); LS.set('tele_client', client); }
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
-// ---------- 가로 화면 강제 ----------
-// 세로로 들고 있어도 화면 전체를 가로로 돌려 보여준다(rot). 가로로 돌리면 그대로 표시.
-let rot = false, SW = 0, SH = 0, fullH = 0;
-function isPortrait() {
-  const t = screen.orientation && screen.orientation.type;
-  if (t) return t.startsWith('portrait');
-  return window.matchMedia('(orientation: portrait)').matches;
-}
+// ---------- 화면 크기 ----------
+let SW = 0, SH = 0;
 function layout() {
-  const iw = window.innerWidth, ih = window.innerHeight;
-  const portrait = isPortrait() && iw <= ih + 200;
-  const st = $('stage');
-  if (portrait) {
-    if (!rot) fullH = 0;
-    fullH = Math.max(fullH, ih); rot = true; // 키보드가 올라와도 가로 길이는 유지
-    SW = fullH; SH = iw;
-    st.style.width = SW + 'px'; st.style.height = SH + 'px';
-    st.style.transform = `translateX(${iw}px) rotate(90deg)`;
-  } else {
-    rot = false; fullH = 0; SW = iw; SH = ih;
-    st.style.width = SW + 'px'; st.style.height = SH + 'px'; st.style.transform = 'none';
-  }
-  if (typeof fit === 'function' && view.ready) fit(false);
+  SW = window.innerWidth; SH = window.innerHeight;
+  const st = $('stage'); st.style.width = SW + 'px'; st.style.height = SH + 'px';
+  if (typeof fit === 'function' && view.ready && !$('map').hidden) { const r = vp.getBoundingClientRect(); fit(false); }
 }
-const toLocal = (x, y) => (rot ? { x: y, y: window.innerWidth - x } : { x, y });
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 120));
-if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(layout, 120));
-async function tryLock() {
-  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (_) {}
-  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (_) {}
-}
 
 // ---------- 화면 전환 ----------
 function show(id) { ['join', 'map', 'review', 'done'].forEach((s) => { $(s).hidden = s !== id; }); if (id === 'map') requestAnimationFrame(() => fit(true)); }
@@ -176,7 +168,6 @@ async function init() {
 }
 $('joinForm').addEventListener('submit', async (e) => {
   e.preventDefault(); $('joinErr').textContent = '';
-  tryLock();
   const g = $('grp').value.trim(), n = $('nm').value.trim();
   const { data, error } = await sb.rpc('join_room', { p_room: room.id, p_client: client, p_grp: g, p_name: n });
   if (error) { $('joinErr').textContent = /room_closed/.test(error.message) ? '종료된 방입니다' : '입장하지 못했습니다. 다시 시도하세요'; return; }
@@ -194,34 +185,35 @@ $('joinForm').addEventListener('submit', async (e) => {
 const view = { s: 1, x: 0, y: 0, base: 1, w: 0, h: 0, ready: false };
 const vp = $('vp'), content = $('content');
 function fit(reset) {
-  const W = SW, H = SH; if (!W || !H) return;
+  const W = vp.clientWidth, H = vp.clientHeight; if (!W || !H) return;
   const r = IMG_RATIO; let w = W, h = W / r; if (h > H) { h = H; w = H * r; }
   view.w = w; view.h = h; content.style.width = w + 'px'; content.style.height = h + 'px';
   if (reset || !view.ready) { view.s = 1; view.x = (W - w) / 2; view.y = (H - h) / 2; }
   view.ready = true; apply();
 }
 function clamp() {
-  const W = SW, H = SH, cw = view.w * view.s, ch = view.h * view.s;
+  const W = vp.clientWidth, H = vp.clientHeight, cw = view.w * view.s, ch = view.h * view.s;
   view.x = cw <= W ? (W - cw) / 2 : Math.min(0, Math.max(W - cw, view.x));
   view.y = ch <= H ? (H - ch) / 2 : Math.min(0, Math.max(H - ch, view.y));
 }
-function apply() { clamp(); content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; content.style.setProperty('--k', Math.min(1, .72 + (view.s - 1) * .14) / view.s); }
+function apply() { clamp(); content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; content.style.setProperty('--k', Math.min(1, .6 + (view.s - 1) * .2) / view.s); }
 function zoomAt(f, cx, cy) {
   const ns = Math.min(8, Math.max(1, view.s * f)); const k = ns / view.s;
   view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; apply();
 }
-$('zin').onclick = () => zoomAt(1.5, SW / 2, SH / 2);
-$('zout').onclick = () => zoomAt(1 / 1.5, SW / 2, SH / 2);
+$('zin').onclick = () => zoomAt(1.5, vp.clientWidth / 2, vp.clientHeight / 2);
+$('zout').onclick = () => zoomAt(1 / 1.5, vp.clientWidth / 2, vp.clientHeight / 2);
 $('zfit').onclick = () => fit(true);
 const ptrs = new Map(); let g = null;
+function loc(e) { const r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 vp.addEventListener('pointerdown', (e) => {
-  ptrs.set(e.pointerId, toLocal(e.clientX, e.clientY));
-  if (ptrs.size === 1) g = { moved: 0, target: e.target, sx: view.x, sy: view.y, p0: toLocal(e.clientX, e.clientY) };
+  ptrs.set(e.pointerId, loc(e));
+  if (ptrs.size === 1) g = { moved: 0, target: e.target, sx: view.x, sy: view.y, p0: loc(e) };
   else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; g = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y), moved: 99 }; }
 });
 vp.addEventListener('pointermove', (e) => {
   if (!ptrs.has(e.pointerId) || !g) return;
-  const p = toLocal(e.clientX, e.clientY), prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
+  const p = loc(e), prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
   if (ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
     if (g.d) zoomAt(d / g.d, (a.x + b.x) / 2, (a.y + b.y) / 2); g.d = d; g.moved = 99; return;
@@ -235,7 +227,7 @@ function up(e) {
   if (ptrs.size === 0) g = null; else if (ptrs.size === 1) { const [p] = [...ptrs.values()]; g = { moved: 99, sx: view.x, sy: view.y, p0: p, target: null }; }
 }
 vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
-vp.addEventListener('wheel', (e) => { e.preventDefault(); const p = toLocal(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
+vp.addEventListener('wheel', (e) => { e.preventDefault(); const p = loc(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
 
 // ---------- 번호/정답 입력 ----------
 function buildMarkers() {
@@ -251,7 +243,11 @@ function refreshMarkers() {
     let l = d.querySelector('.lb'); if (a) { if (!l) { l = document.createElement('span'); l.className = 'lb'; d.appendChild(l); } l.textContent = a; } else if (l) l.remove();
   });
 }
-function updateCnt() { $('cnt').textContent = answers.filter((a) => a.trim()).length; refreshMarkers(); LS.set('tele_ans_' + room.id, JSON.stringify(answers)); }
+function buildChips() {
+  $('chips').innerHTML = answers.map((a, i) => `<button class="chip ${a ? 'done' : ''}" data-no="${i + 1}"><b>${i + 1}</b><span>${a ? a.replace(/[&<>]/g, '') : '-'}</span></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach((c) => { c.onclick = () => openEntry(+c.dataset.no); });
+}
+function updateCnt() { $('cnt').textContent = answers.filter((a) => a.trim()).length; refreshMarkers(); buildChips(); LS.set('tele_ans_' + room.id, JSON.stringify(answers)); }
 function openEntry(no) {
   if (locked) { toast('채점이 시작되어 수정할 수 없습니다'); return; }
   curNo = no; $('eno').textContent = no; $('eval').value = answers[no - 1] || ''; $('entry').hidden = false; setTimeout(() => $('eval').focus(), 60);
