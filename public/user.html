@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>망원경 정답 맞히기</title>
+<title>망원경 실습</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,120 +14,109 @@
 :root{color-scheme:dark;--card:rgba(255,255,255,.08);--ink:#eef2ff;--mute:#b6bfdc;--line:rgba(255,255,255,.18);--accent:#6a8dff;--ok:#7ef0c0;--warn:#ffd166;--danger:#ff6b81;--field:rgba(0,0,0,.4);--grad:linear-gradient(135deg,#5b8cff,#8a63ff)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#070a1c}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#070a1c}
 body{font:15px/1.4 "Noto Sans KR","Noto Sans","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
 input{-webkit-user-select:text;user-select:text}
-#stage{position:fixed;left:0;top:0;overflow:hidden;
-  background:radial-gradient(ellipse 80% 60% at 20% 10%,#2a1b6e 0,transparent 60%),radial-gradient(ellipse 70% 60% at 90% 90%,#0f3a6e 0,transparent 60%),#070a1c}
-.scr{position:absolute;inset:0;display:flex}
-.btn{border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:0 18px;height:40px;white-space:nowrap}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 20% 10%,#2a1b6e 0,transparent 60%),radial-gradient(ellipse 70% 60% at 90% 90%,#0f3a6e 0,transparent 60%),#070a1c}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.btn{border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:0 18px;height:44px;white-space:nowrap;cursor:pointer}
 .btn:active{filter:brightness(1.2)}
 .btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
 .btn.ok{background:linear-gradient(135deg,#2fa88a,#3b7cf6)}
 .btn:disabled{opacity:.45}
-.field{height:42px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field);outline:none;font-size:16px}
+.field{height:44px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field);outline:none;font-size:16px}
 .field:focus{border-color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-/* join */
-#join{flex-direction:column;align-items:stretch;justify-content:center;padding:0 22px;gap:18px}
+.err{color:var(--danger);font-size:13px;min-height:17px}
+/* 입장 */
+#join{justify-content:center;padding:0 22px;gap:18px}
 #join .hero{text-align:center}
 #join .hero .lg{font-size:54px;line-height:1}
 #join .hero h1{margin:8px 0 4px;font-size:25px;letter-spacing:-.5px}
 #join .hero p{margin:0;color:var(--mute)}
-#join .form{display:flex;flex-direction:column;gap:10px}
-.err{color:var(--danger);font-size:13px;min-height:17px}
-/* map */
-#map{flex-direction:column}
-.top{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-shrink:0}
-.top .ttl{flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#join .form{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+/* 문제 화면 */
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;flex-shrink:0}
+.top .who{flex:1;min-width:0;border:0;background:none;text-align:left;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;cursor:pointer}
+.top .who small{font-weight:500;color:var(--mute);margin-left:6px}
+.top .tag{font-size:12px;font-weight:700;color:#06231a;background:var(--ok);border-radius:999px;padding:2px 9px}
 .top .cnt{font-weight:700;color:var(--ok);font-size:14px;white-space:nowrap}
 #vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#000}
 #content{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#content.anim{transition:transform .32s cubic-bezier(.3,.7,.2,1)}
 #content img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
-.mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ff9b7a;color:#3a1408;border:3px solid #fff;font-weight:800;font-size:16px;display:grid;place-items:center;transform:scale(var(--k,1));box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+.mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ff9b7a;color:#3a1408;border:3px solid #fff;font-weight:800;font-size:16px;display:grid;place-items:center;transform:scale(var(--k,1));box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:pointer}
 .mk.done{background:var(--ok);color:#06231a}
-.mk .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;background:rgba(16,21,58,.92);color:#fff;font-size:13px;padding:2px 7px;border-radius:7px;white-space:nowrap;font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis}
-.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px}
-.zoom .btn{width:44px;height:44px;padding:0;font-size:22px;background:rgba(16,21,58,.85);border:1px solid var(--line)}
-.hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(16,21,58,.85);padding:5px 12px;border-radius:999px;font-size:12px;color:var(--mute);pointer-events:none;white-space:nowrap}
+.mk.cur{background:var(--warn);color:#3a2a00;box-shadow:0 0 0 6px rgba(255,209,102,.35),0 2px 10px rgba(0,0,0,.6);z-index:5}
+.mk .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;background:rgba(16,21,58,.94);color:#fff;font-size:13px;padding:2px 7px;border-radius:7px;white-space:nowrap;font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(16,21,58,.85);padding:5px 13px;border-radius:999px;font-size:12px;color:var(--mute);pointer-events:none;white-space:nowrap}
+#zbtn{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(16,21,58,.88);font-size:13px;font-weight:700;cursor:pointer}
 .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px 4px;flex-shrink:0}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:46px;justify-content:center}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:3px 2px;cursor:pointer}
 .chip b{font-size:12px;color:#ff9b7a}
 .chip span{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
 .chip.done{border-color:var(--ok);background:rgba(126,240,192,.12)}
 .chip.done b{color:var(--ok)}
-.bottom{padding:6px 12px calc(10px + env(safe-area-inset-bottom));flex-shrink:0}
-.bottom .btn{width:100%;height:48px;font-size:16px}
-/* answer entry */
-#entry{position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:rgba(3,5,18,.6)}
-#entry .card{width:100%;display:flex;flex-direction:column;gap:10px;background:#10153a}
-#entry h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
-#entry h3 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;display:grid;place-items:center;font-weight:800}
-#entry .row{display:flex;gap:8px}
-/* review */
-#review{flex-direction:column;padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:10px}
-#review h2{margin:0;font-size:19px}
-#review .who{display:flex;gap:8px}
-#review .who .field{height:40px;font-size:15px}
-#rgrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:7px}
-.ar{display:flex;align-items:center;gap:10px;padding:3px 12px;border-radius:14px;background:rgba(255,255,255,.09);min-height:46px;flex-shrink:0}
-.ar i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ff9b7a;color:#3a1408;font-weight:800;display:grid;place-items:center;flex-shrink:0}
-.ar input{flex:1;min-width:0;height:38px;border:0;background:transparent;font-size:18px;font-weight:700;outline:none;border-bottom:1px dashed var(--line);border-radius:0}
-.ar input::placeholder{color:#6f7aa3;font-weight:400}
-#review .acts{display:flex;gap:8px}
-#review .acts .btn{height:48px;font-size:16px}
-#review .acts .btn:last-child{flex:1}
-/* done */
-#done{align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:10px}
+.chip.cur{border-color:var(--warn);background:rgba(255,209,102,.2);box-shadow:0 0 0 2px rgba(255,209,102,.4)}
+.chip.cur b{color:var(--warn)}
+.chips.row{display:flex;overflow-x:auto;gap:6px;padding:6px 8px;touch-action:pan-x;scrollbar-width:none}
+.chips.row::-webkit-scrollbar{display:none}
+.chips.row .chip{min-width:58px;min-height:42px;flex-shrink:0}
+.submitbar{padding:6px 12px calc(10px + env(safe-area-inset-bottom));flex-shrink:0}
+.submitbar .btn{width:100%;height:50px;font-size:17px}
+.nav{display:flex;gap:6px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#1a1e3d;flex-shrink:0}
+.nb{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);border:0;display:grid;place-items:center;font-size:16px;flex-shrink:0;cursor:pointer}
+.nn{width:32px;height:32px;border-radius:50%;background:var(--warn);color:#3a2a00;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.nav .field{flex:1;min-width:0;border-color:var(--accent);font-weight:700;font-size:17px}
+body:not(.editing) #editArea{display:none}
+body.editing #browseArea{display:none}
+body.editing .hint{display:none}
+/* 모달 */
+.modal{position:absolute;inset:0;z-index:20;background:rgba(3,5,18,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet{width:100%;max-width:380px;background:#10153a;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0;font-size:19px}
+.sheet p{margin:0;color:var(--mute)}
+.sheet .row{display:flex;gap:8px}
+.sheet .row .btn{flex:1}
+/* 제출 완료 */
+#done{align-items:center;justify-content:center;text-align:center;gap:10px;padding:0 20px}
 #done .big{font-size:58px}
 #done h2{margin:0;font-size:26px}
-#done p{margin:0;color:var(--mute);max-width:80%}
-#done{padding:0 20px}
-#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:9px 18px;border-radius:999px;z-index:30;font-weight:600;white-space:nowrap}
+#done p{margin:0;color:var(--mute);max-width:85%}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#10153a;border:1px solid var(--line);padding:9px 18px;border-radius:999px;z-index:30;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="stage">
   <!-- 입장 -->
   <div class="scr" id="join" hidden>
-    <div class="hero"><div class="lg">🔭</div><h1>망원경 정답 맞히기</h1><p id="roomName">방 확인 중…</p></div>
-    <form class="form card" id="joinForm">
+    <div class="hero"><div class="lg">🔭</div><h1>망원경 실습</h1><p id="roomName">방 확인 중…</p></div>
+    <form class="form" id="joinForm">
       <input class="field" id="grp" maxlength="30" placeholder="모둠 이름" autocomplete="off" required>
       <input class="field" id="nm" maxlength="30" placeholder="이름" autocomplete="off" required>
       <div class="err" id="joinErr"></div>
-      <button class="btn" type="submit" style="height:44px">입장하기</button>
+      <button class="btn" type="submit">입장하기</button>
     </form>
   </div>
 
-  <!-- 문제 지도 -->
+  <!-- 문제 -->
   <div class="scr" id="map" hidden>
-    <div class="top"><span class="ttl" id="mapTtl"></span><span class="cnt"><span id="cnt">0</span>/10 입력</span></div>
-    <div id="vp"><div id="content"><img id="pimg" src="/problem.jpg" alt="문제 사진"></div>
-      <div class="hint">번호를 눌러 정답 입력 · 두 손가락으로 확대</div>
-      <div class="zoom"><button class="btn" id="zin" aria-label="확대">＋</button><button class="btn" id="zout" aria-label="축소">－</button><button class="btn" id="zfit" aria-label="맞춤" style="font-size:13px">맞춤</button></div>
+    <div class="top"><button class="who" id="who"></button><span class="tag" id="sentTag" hidden>제출됨</span><span class="cnt"><span id="cnt">0</span>/10 입력</span></div>
+    <div id="vp"><div id="content"><img src="/problem.jpg" alt="문제 사진"></div>
+      <div class="hint">번호를 눌러 정답을 입력하세요</div>
+      <button id="zbtn">확대</button>
     </div>
-    <div class="chips" id="chips"></div>
-    <div class="bottom"><button class="btn ok" id="toReview">입력한 정답 확인</button></div>
-    <div id="entry" hidden><div class="card"><h3><i id="eno">1</i>번 정답 입력</h3>
-      <input class="field" id="eval" maxlength="40" autocomplete="off" placeholder="정답을 입력하세요" enterkeyhint="done">
-      <div class="row"><button class="btn ghost" id="ecancel">취소</button><button class="btn ghost" id="eclear">지우기</button><button class="btn" id="eok" style="margin-left:auto">확인</button></div></div></div>
-  </div>
-
-  <!-- 입력한 정답 확인 -->
-  <div class="scr" id="review" hidden>
-    <h2>입력한 정답 확인</h2>
-    <div class="who"><input class="field" id="rgrp" maxlength="30" placeholder="모둠 이름"><input class="field" id="rnm" maxlength="30" placeholder="이름"></div>
-    <div id="rgrid"></div>
-    <div class="err" id="subErr"></div>
-    <div class="acts"><button class="btn ghost" id="toMap">← 사진으로</button><button class="btn" id="submit">제출하기</button></div>
+    <div id="browseArea"><div class="chips" id="chips"></div><div class="submitbar"><button class="btn ok" id="submit">제출하기</button></div></div>
+    <div id="editArea"><div class="chips row" id="chipsRow"></div>
+      <div class="nav"><button class="nb" id="prev" aria-label="이전">◀</button><span class="nn" id="eno">1</span><input class="field" id="eval" maxlength="40" autocomplete="off" placeholder="정답 입력" enterkeyhint="next"><button class="nb" id="next" aria-label="다음">▶</button><button class="nb" id="close" aria-label="닫기" style="width:38px">✕</button></div></div>
   </div>
 
   <!-- 제출 완료 -->
   <div class="scr" id="done" hidden>
-    <div class="big" id="dIcon">✅</div><h2 id="dTitle">제출되었습니다</h2><p id="dMsg"></p>
+    <div class="big">✅</div><h2>제출되었습니다</h2><p id="dMsg"></p>
     <button class="btn ghost" id="redo" style="margin-top:8px">정답 수정하기</button>
   </div>
+  <div id="modal" hidden></div>
   <div id="toast" hidden></div>
 </div>
 
@@ -139,29 +128,28 @@ const $ = (id) => document.getElementById(id);
 const sb = supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 const token = decodeURIComponent((location.pathname.match(/\/c\/([^/]+)/) || [])[1] || new URLSearchParams(location.search).get('t') || '');
-let room = null, client = LS.get('tele_client'), answers = Array(10).fill(''), locked = false, curNo = 0, submitted = false, hbT = null;
-if (!client) { client = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); LS.set('tele_client', client); }
+const N = MARKERS.length;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let room = null, client = LS.get('tele_client'), answers = Array(N).fill(''), grp = '', nm = '', locked = false, submitted = false, cur = 0, zoomed = false, hbT = null;
+if (!client) client = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+LS.set('tele_client', client);
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
-// ---------- 화면 크기 ----------
-let SW = 0, SH = 0;
+// 화면 크기(키보드가 올라오면 보이는 영역에 맞춤)
 function layout() {
-  SW = window.innerWidth; SH = window.innerHeight;
-  const st = $('stage'); st.style.width = SW + 'px'; st.style.height = SH + 'px';
-  if (typeof fit === 'function' && view.ready && !$('map').hidden) { const r = vp.getBoundingClientRect(); fit(false); }
+  const v = window.visualViewport, st = $('stage');
+  st.style.height = (v ? v.height : window.innerHeight) + 'px'; st.style.top = (v ? v.offsetTop : 0) + 'px';
+  fit();
 }
 window.addEventListener('resize', layout);
-window.addEventListener('orientationchange', () => setTimeout(layout, 120));
-
-// ---------- 화면 전환 ----------
-function show(id) { ['join', 'map', 'review', 'done'].forEach((s) => { $(s).hidden = s !== id; }); if (id === 'map') requestAnimationFrame(() => fit(true)); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', layout); visualViewport.addEventListener('scroll', layout); }
+function show(id) { ['join', 'map', 'done'].forEach((s) => { $(s).hidden = s !== id; }); if (id === 'map') requestAnimationFrame(() => fit()); }
 
 // ---------- 입장 ----------
 async function init() {
-  layout();
-  if (!token) { $('roomName').textContent = '잘못된 주소입니다'; show('join'); $('joinForm').hidden = true; return; }
-  show('join');
+  layout(); show('join');
   $('grp').value = LS.get('tele_grp') || ''; $('nm').value = LS.get('tele_nm') || '';
+  if (!token) { $('roomName').textContent = '잘못된 주소입니다'; $('joinForm').hidden = true; return; }
   const { data } = await sb.rpc('get_open_room', { p_token: token });
   if (!data) { $('roomName').textContent = '종료되었거나 없는 방입니다'; $('joinForm').hidden = true; return; }
   room = data; $('roomName').textContent = data.name;
@@ -171,41 +159,42 @@ $('joinForm').addEventListener('submit', async (e) => {
   const g = $('grp').value.trim(), n = $('nm').value.trim();
   const { data, error } = await sb.rpc('join_room', { p_room: room.id, p_client: client, p_grp: g, p_name: n });
   if (error) { $('joinErr').textContent = /room_closed/.test(error.message) ? '종료된 방입니다' : '입장하지 못했습니다. 다시 시도하세요'; return; }
-  LS.set('tele_grp', g); LS.set('tele_nm', n);
-  $('rgrp').value = g; $('rnm').value = n; $('mapTtl').textContent = `${room.name} · ${g} ${n}`;
+  grp = g; nm = n; LS.set('tele_grp', g); LS.set('tele_nm', n);
   const saved = (() => { try { return JSON.parse(LS.get('tele_ans_' + room.id) || 'null'); } catch (_) { return null; } })();
-  if (data.answers) answers = data.answers.slice(); else if (saved) answers = saved;
+  if (data.answers) answers = data.answers.slice(); else if (saved && saved.length === N) answers = saved;
   submitted = !!data.submitted; locked = !!data.locked;
-  buildMarkers(); updateCnt();
+  buildMarkers(); render();
   hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); toast('방이 종료되었습니다', 5000); } }, 10000);
   if (submitted) showDone(); else show('map');
 });
 
-// ---------- 확대/이동 ----------
-const view = { s: 1, x: 0, y: 0, base: 1, w: 0, h: 0, ready: false };
+// ---------- 사진 확대/이동 ----------
 const vp = $('vp'), content = $('content');
-function fit(reset) {
-  const W = vp.clientWidth, H = vp.clientHeight; if (!W || !H) return;
-  const r = IMG_RATIO; let w = W, h = W / r; if (h > H) { h = H; w = H * r; }
-  view.w = w; view.h = h; content.style.width = w + 'px'; content.style.height = h + 'px';
-  if (reset || !view.ready) { view.s = 1; view.x = (W - w) / 2; view.y = (H - h) / 2; }
-  view.ready = true; apply();
-}
-function clamp() {
-  const W = vp.clientWidth, H = vp.clientHeight, cw = view.w * view.s, ch = view.h * view.s;
+const view = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+function size() { const W = vp.clientWidth, H = vp.clientHeight; let w = W, h = W / IMG_RATIO; if (h > H) { h = H; w = H * IMG_RATIO; } view.w = w; view.h = h; content.style.width = w + 'px'; content.style.height = h + 'px'; return [W, H]; }
+function clamp(W, H) {
+  const cw = view.w * view.s, ch = view.h * view.s;
   view.x = cw <= W ? (W - cw) / 2 : Math.min(0, Math.max(W - cw, view.x));
   view.y = ch <= H ? (H - ch) / 2 : Math.min(0, Math.max(H - ch, view.y));
 }
-function apply() { clamp(); content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; content.style.setProperty('--k', Math.min(1, .6 + (view.s - 1) * .2) / view.s); }
-function zoomAt(f, cx, cy) {
-  const ns = Math.min(8, Math.max(1, view.s * f)); const k = ns / view.s;
-  view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; apply();
+function apply(anim) {
+  const [W, H] = size(); clamp(W, H);
+  content.classList.toggle('anim', !!anim);
+  content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  content.style.setProperty('--k', Math.min(1, .62 + (view.s - 1) * .2) / view.s);
 }
-$('zin').onclick = () => zoomAt(1.5, vp.clientWidth / 2, vp.clientHeight / 2);
-$('zout').onclick = () => zoomAt(1 / 1.5, vp.clientWidth / 2, vp.clientHeight / 2);
-$('zfit').onclick = () => fit(true);
+// 현재 상태(선택한 번호/확대)에 맞는 보기로 이동
+function fit(anim) {
+  if ($('map').hidden) return;
+  const [W] = size();
+  if (cur) { const p = MARKERS[cur - 1]; view.s = Math.min(6, Math.max(2.6, 2.6 * W / view.w)); view.x = vp.clientWidth / 2 - p[0] * view.w * view.s; view.y = vp.clientHeight / 2 - p[1] * view.h * view.s; }
+  else if (zoomed) { view.s = 1.8; view.x = (vp.clientWidth - view.w * 1.8) / 2; view.y = (vp.clientHeight - view.h * 1.8) / 2; }
+  else { view.s = 1; view.x = 0; view.y = 0; }
+  apply(anim);
+}
+function zoomAt(f, cx, cy) { const ns = Math.min(8, Math.max(1, view.s * f)), k = ns / view.s; view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; apply(false); }
 const ptrs = new Map(); let g = null;
-function loc(e) { const r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+const loc = (e) => { const r = vp.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 vp.addEventListener('pointerdown', (e) => {
   ptrs.set(e.pointerId, loc(e));
   if (ptrs.size === 1) g = { moved: 0, target: e.target, sx: view.x, sy: view.y, p0: loc(e) };
@@ -213,75 +202,89 @@ vp.addEventListener('pointerdown', (e) => {
 });
 vp.addEventListener('pointermove', (e) => {
   if (!ptrs.has(e.pointerId) || !g) return;
-  const p = loc(e), prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
-  if (ptrs.size >= 2) {
-    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (g.d) zoomAt(d / g.d, (a.x + b.x) / 2, (a.y + b.y) / 2); g.d = d; g.moved = 99; return;
-  }
+  const p = loc(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (g.d) zoomAt(d / g.d, (a.x + b.x) / 2, (a.y + b.y) / 2); g.d = d; g.moved = 99; return; }
   const dx = p.x - g.p0.x, dy = p.y - g.p0.y; g.moved = Math.max(g.moved, Math.hypot(dx, dy));
-  if (g.moved > 6) { view.x = g.sx + dx; view.y = g.sy + dy; apply(); }
+  if (g.moved > 6) { view.x = g.sx + dx; view.y = g.sy + dy; apply(false); }
 });
 function up(e) {
   const had = ptrs.delete(e.pointerId);
-  if (had && g && !g.pinch && g.moved <= 6 && ptrs.size === 0) { const m = g.target && g.target.closest && g.target.closest('.mk'); if (m) openEntry(+m.dataset.no); }
+  if (had && g && !g.pinch && g.moved <= 6 && ptrs.size === 0) { const m = g.target && g.target.closest && g.target.closest('.mk'); if (m) select(+m.dataset.no); }
   if (ptrs.size === 0) g = null; else if (ptrs.size === 1) { const [p] = [...ptrs.values()]; g = { moved: 99, sx: view.x, sy: view.y, p0: p, target: null }; }
 }
 vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
 vp.addEventListener('wheel', (e) => { e.preventDefault(); const p = loc(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
+let lastTap = 0;
+vp.addEventListener('pointerup', (e) => { if (cur || (g && g.moved > 6)) return; const t = Date.now(); if (t - lastTap < 300 && !(e.target.closest && e.target.closest('.mk'))) { zoomed = !zoomed; fit(true); render(); } lastTap = t; });
+$('zbtn').onclick = () => { if (cur) { stopEdit(); } else { zoomed = !zoomed; fit(true); render(); } };
 
-// ---------- 번호/정답 입력 ----------
+// ---------- 번호 / 입력 ----------
 function buildMarkers() {
   content.querySelectorAll('.mk').forEach((n) => n.remove());
-  MARKERS.forEach((m, i) => {
-    const d = document.createElement('div'); d.className = 'mk'; d.dataset.no = i + 1; d.style.left = m[0] * 100 + '%'; d.style.top = m[1] * 100 + '%'; d.textContent = i + 1; content.appendChild(d);
-  });
-  refreshMarkers();
+  MARKERS.forEach((m, i) => { const d = document.createElement('div'); d.className = 'mk'; d.dataset.no = i + 1; d.style.left = m[0] * 100 + '%'; d.style.top = m[1] * 100 + '%'; d.textContent = i + 1; content.appendChild(d); });
 }
-function refreshMarkers() {
+function render() {
+  const filled = answers.filter((a) => a.trim()).length;
+  $('cnt').textContent = filled;
+  $('who').innerHTML = `${esc(nm)}<small>${esc(grp)}</small>`;
+  $('sentTag').hidden = !submitted;
+  $('zbtn').textContent = (cur || zoomed) ? '전체' : '확대';
+  document.body.classList.toggle('editing', !!cur);
   content.querySelectorAll('.mk').forEach((d) => {
-    const a = answers[+d.dataset.no - 1]; d.classList.toggle('done', !!a);
+    const n = +d.dataset.no, a = answers[n - 1];
+    d.classList.toggle('done', !!a); d.classList.toggle('cur', n === cur);
     let l = d.querySelector('.lb'); if (a) { if (!l) { l = document.createElement('span'); l.className = 'lb'; d.appendChild(l); } l.textContent = a; } else if (l) l.remove();
   });
+  const html = answers.map((a, i) => `<button class="chip ${a ? 'done' : ''} ${i + 1 === cur ? 'cur' : ''}" data-n="${i + 1}"><b>${i + 1}</b><span>${a ? esc(a) : '-'}</span></button>`).join('');
+  $('chips').innerHTML = html; $('chipsRow').innerHTML = html;
+  document.querySelectorAll('.chip').forEach((c) => { c.onclick = () => select(+c.dataset.n); });
+  LS.set('tele_ans_' + room.id, JSON.stringify(answers));
 }
-function buildChips() {
-  $('chips').innerHTML = answers.map((a, i) => `<button class="chip ${a ? 'done' : ''}" data-no="${i + 1}"><b>${i + 1}</b><span>${a ? a.replace(/[&<>]/g, '') : '-'}</span></button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach((c) => { c.onclick = () => openEntry(+c.dataset.no); });
-}
-function updateCnt() { $('cnt').textContent = answers.filter((a) => a.trim()).length; refreshMarkers(); buildChips(); LS.set('tele_ans_' + room.id, JSON.stringify(answers)); }
-function openEntry(no) {
+function commit() { if (cur) { const v = $('eval').value.trim(); if (v !== answers[cur - 1]) { answers[cur - 1] = v; if (submitted) submitted = false; } } }
+function select(n) {
   if (locked) { toast('채점이 시작되어 수정할 수 없습니다'); return; }
-  curNo = no; $('eno').textContent = no; $('eval').value = answers[no - 1] || ''; $('entry').hidden = false; setTimeout(() => $('eval').focus(), 60);
+  commit(); cur = n; render(); $('eno').textContent = n; $('eval').value = answers[n - 1] || '';
+  fit(true); $('eval').focus();
+  const c = $('chipsRow').querySelector('.chip.cur'); if (c) c.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
-function closeEntry() { $('entry').hidden = true; $('eval').blur(); }
-function saveEntry() { answers[curNo - 1] = $('eval').value.trim(); submitted && (submitted = false); updateCnt(); closeEntry(); }
-$('eok').onclick = saveEntry; $('ecancel').onclick = closeEntry;
-$('eclear').onclick = () => { $('eval').value = ''; $('eval').focus(); };
-$('eval').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveEntry(); } });
+function stopEdit() { commit(); cur = 0; $('eval').blur(); render(); fit(true); }
+$('prev').onclick = () => select(cur <= 1 ? N : cur - 1);
+$('next').onclick = () => select(cur >= N ? 1 : cur + 1);
+$('close').onclick = stopEdit;
+$('eval').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (cur >= N) stopEdit(); else select(cur + 1); } });
+$('eval').addEventListener('input', () => { const v = $('eval').value.trim(); answers[cur - 1] = v; if (submitted) { submitted = false; $('sentTag').hidden = true; } $('cnt').textContent = answers.filter((a) => a.trim()).length;
+  document.querySelectorAll(`.chip[data-n="${cur}"]`).forEach((c) => { c.classList.toggle('done', !!v); c.querySelector('span').textContent = v || '-'; });
+  const mk = content.querySelector(`.mk[data-no="${cur}"]`); if (mk) { mk.classList.toggle('done', !!v); let l = mk.querySelector('.lb'); if (v) { if (!l) { l = document.createElement('span'); l.className = 'lb'; mk.appendChild(l); } l.textContent = v; } else if (l) l.remove(); }
+});
+new ResizeObserver(() => fit()).observe(vp);
 
-// ---------- 입력한 정답 확인 ----------
-function buildReview() {
-  $('rgrid').innerHTML = answers.map((a, i) => `<div class="ar"><i>${i + 1}</i><input data-i="${i}" maxlength="40" value="" placeholder="미입력" autocomplete="off"></div>`).join('');
-  $('rgrid').querySelectorAll('input').forEach((inp) => { inp.value = answers[+inp.dataset.i]; inp.oninput = () => { answers[+inp.dataset.i] = inp.value; }; inp.onblur = () => { answers[+inp.dataset.i] = inp.value.trim(); updateCnt(); }; });
-  $('subErr').textContent = '';
-}
-$('toReview').onclick = () => { buildReview(); show('review'); };
-$('toMap').onclick = () => { answers = answers.map((a) => a.trim()); updateCnt(); show('map'); };
-$('submit').onclick = async () => {
-  answers = answers.map((a) => a.trim()); const g = $('rgrp').value.trim(), n = $('rnm').value.trim();
-  if (!g || !n) { $('subErr').textContent = '모둠 이름과 이름을 입력하세요'; return; }
+// ---------- 모둠/이름 수정 ----------
+function modal(html) { const m = $('modal'); m.hidden = false; m.innerHTML = `<div class="modal"><div class="sheet">${html}</div></div>`; return m; }
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+$('who').onclick = () => {
+  const m = modal(`<h3>모둠·이름 수정</h3><input class="field" id="mg" maxlength="30" placeholder="모둠 이름" value="${esc(grp)}"><input class="field" id="mn" maxlength="30" placeholder="이름" value="${esc(nm)}"><div class="row"><button class="btn ghost" id="mc">취소</button><button class="btn" id="ms">저장</button></div>`);
+  $('mc').onclick = closeModal;
+  $('ms').onclick = () => { const g2 = $('mg').value.trim(), n2 = $('mn').value.trim(); if (!g2 || !n2) return; grp = g2; nm = n2; LS.set('tele_grp', g2); LS.set('tele_nm', n2); if (submitted) submitted = false; closeModal(); render(); };
+};
+
+// ---------- 제출 ----------
+$('submit').onclick = () => {
+  commit(); answers = answers.map((a) => a.trim());
   const blank = answers.map((a, i) => (a ? 0 : i + 1)).filter(Boolean);
-  if (blank.length && !confirm(`${blank.join(', ')}번이 비어 있습니다.\n그대로 제출할까요?`)) return;
-  $('submit').disabled = true;
-  const { error } = await sb.rpc('submit_answers', { p_room: room.id, p_client: client, p_grp: g, p_name: n, p_answers: answers });
-  $('submit').disabled = false;
-  if (error) { $('subErr').textContent = /graded/.test(error.message) ? '이미 채점이 시작되어 제출할 수 없습니다' : /room_closed/.test(error.message) ? '방이 종료되었습니다' : '제출 실패: 네트워크를 확인하고 다시 눌러 주세요'; return; }
-  LS.set('tele_grp', g); LS.set('tele_nm', n); $('mapTtl').textContent = `${room.name} · ${g} ${n}`; submitted = true; updateCnt(); showDone();
+  modal(`<h3>제출할까요?</h3><p>${blank.length ? `<b style="color:var(--warn)">${blank.join('번, ')}번</b>이 비어 있습니다. 그대로 제출할까요?` : '모든 번호에 정답을 입력했습니다.'}</p><div class="err" id="subErr"></div><div class="row"><button class="btn ghost" id="mc">취소</button><button class="btn ok" id="ms">제출</button></div>`);
+  $('mc').onclick = closeModal;
+  $('ms').onclick = async () => {
+    $('ms').disabled = true;
+    const { error } = await sb.rpc('submit_answers', { p_room: room.id, p_client: client, p_grp: grp, p_name: nm, p_answers: answers });
+    if (error) { $('ms').disabled = false; $('subErr').textContent = /graded/.test(error.message) ? '이미 채점이 시작되어 제출할 수 없습니다' : /room_closed/.test(error.message) ? '방이 종료되었습니다' : '제출 실패: 네트워크를 확인하고 다시 눌러 주세요'; return; }
+    submitted = true; closeModal(); render(); showDone();
+  };
 };
 function showDone() {
   $('dMsg').textContent = locked ? '채점이 시작되어 더 이상 수정할 수 없습니다.' : '운영자가 채점할 때까지 기다려 주세요. 필요하면 수정해서 다시 제출할 수 있습니다.';
   $('redo').hidden = locked; show('done');
 }
-$('redo').onclick = () => { buildMarkers(); show('map'); };
+$('redo').onclick = () => { show('map'); };
 window.addEventListener('load', init);
 </script>
 </body>
