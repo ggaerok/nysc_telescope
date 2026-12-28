@@ -170,7 +170,7 @@ header h1{font-size:22px;margin:0;white-space:nowrap;letter-spacing:-.5px}
           <button class="btn ghost" id="qrBtn">QR 크게 보기</button></div>
         <div class="card ppl"><div class="head"><h2>참가자 <span class="mute" id="pcnt" style="font-weight:500;font-size:14px"></span></h2></div><div id="plist"></div></div>
       </div>
-      <div class="col"><div class="card sub"><div class="head"><h2>제출 현황 <span class="mute" id="scnt" style="font-weight:500;font-size:14px"></span></h2></div><div id="boxes"></div></div></div>
+      <div class="col"><div class="card sub"><div class="head"><h2>제출 현황 <span class="mute" id="scnt" style="font-weight:500;font-size:14px"></span></h2><button class="btn ghost sm" id="refresh">새로고침</button></div><div id="boxes"></div></div></div>
     </div>
   </div>
 </div>
@@ -232,9 +232,10 @@ $('newForm').addEventListener('submit', async (e) => {
 async function openRoom(id) {
   rid = id; $('lobbyV').hidden = true; $('roomV').hidden = false;
   if (!key) { try { key = await rpc('get_answer_key'); } catch (_) { key = []; } }
-  await refresh(); clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden && !$('modal').innerHTML) refresh(); }, 5000);
+  await refresh(); clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden && !$('modal').innerHTML) refresh(); }, 30000);
 }
 $('back').onclick = showLobby;
+$('refresh').onclick = refresh;
 async function refresh() {
   if (!rid) return;
   try { st = await rpc('get_room_state', { p_room: rid }); } catch (_) { return; }

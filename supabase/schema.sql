@@ -140,7 +140,7 @@ begin
   return json_build_object(
    'room',json_build_object('id',r.id,'name',r.name,'operator',r.operator,'token',r.token,'status',r.status,'graded_at',r.graded_at),
    'people',coalesce((select json_agg(json_build_object('client',p.client,'grp',p.grp,'name',p.name,
-        'online',p.last_seen>now()-interval '25 seconds',
+        'online',p.last_seen>now()-interval '75 seconds',
         'submitted',s.client is not null) order by p.joined_at)
       from participants p left join submissions s on s.room_id=p.room_id and s.client=p.client where p.room_id=p_room),'[]'::json),
    'subs',coalesce((select json_agg(json_build_object('client',s.client,'grp',s.grp,'name',s.name,'answers',s.answers,

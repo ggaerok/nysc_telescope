@@ -165,7 +165,7 @@ $('joinForm').addEventListener('submit', async (e) => {
   if (data.answers) answers = data.answers.slice(); else if (saved && saved.length === N) answers = saved;
   submitted = !!data.submitted; locked = !!data.locked;
   buildMarkers(); render();
-  hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); modal('<h3>방이 종료되었습니다</h3><p>운영자가 방을 종료했습니다. 이 창을 닫아 주세요.</p>'); } }, 10000);
+  hbT = setInterval(async () => { const { data: s } = await sb.rpc('heartbeat', { p_room: room.id, p_client: client }); if (s === 'closed') { clearInterval(hbT); modal('<h3>방이 종료되었습니다</h3><p>운영자가 방을 종료했습니다. 이 창을 닫아 주세요.</p>'); } }, 30000);
   if (submitted) showDone(); else show('map');
 });
 
